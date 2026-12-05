@@ -295,6 +295,14 @@ h1,h2,h3{font-family:'Cormorant Garamond',Georgia,serif!important;font-weight:60
 </style>
 </head>
 <body>
+<div id="gate" style="position:fixed;inset:0;z-index:9999;background:#1A2B45;display:flex;align-items:center;justify-content:center;padding:24px">
+  <div style="background:#fff;border-radius:16px;padding:28px 22px;max-width:360px;width:100%;text-align:center;font-family:Jost,sans-serif">
+    <h2 style="margin:0 0 8px;color:#1A2B45">🍹 Control de barra</h2>
+    <p style="color:#555;margin:0 0 18px">Entra con la cuenta de Google del restaurante.</p>
+    <button id="gate-login" style="width:100%;min-height:52px;border:0;border-radius:12px;background:#C5A059;color:#1A2B45;font-weight:700;font-size:17px">Entrar con Google</button>
+    <p id="gate-err" style="color:#b00020;margin-top:14px" hidden></p>
+  </div>
+</div>
 <div class="wrap">
   <header>
     <h1>🍹 Control de barra · L'Àncora Social</h1>
@@ -391,8 +399,14 @@ h1,h2,h3{font-family:'Cormorant Garamond',Georgia,serif!important;font-weight:60
 // ---------------------------------------------------------------------
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
-  getDatabase, ref, onValue, set, update
+  getDatabase, ref, onValue as _onValue, set, update
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, onAuthStateChanged, signOut }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+// Las lecturas se activan solo cuando ha entrado la cuenta del restaurante
+const STAFF_EMAILS = ["ancoraroses@gmail.com"];   // deben coincidir con las reglas de Firebase
+const _pending = []; let _authed = false;
+function onValue(r, cb, err){ if(_authed) _onValue(r, cb, err); else _pending.push([r, cb, err]); }
 
 const firebaseConfig = {
   apiKey: "AIzaSyBwfoTj5OONhFtdyvl4STHvkB2nOLO2hWk",
@@ -406,6 +420,23 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
+const auth = getAuth(app);
+const $gate = document.getElementById('gate'), $gerr = document.getElementById('gate-err');
+onAuthStateChanged(auth, u => {
+  const ok = !!u && STAFF_EMAILS.includes((u.email || '').toLowerCase());
+  if(u && !ok){ $gerr.textContent = `La cuenta ${u.email || ''} no tiene acceso. Usa la del restaurante.`; $gerr.hidden = false; signOut(auth); }
+  $gate.style.display = ok ? 'none' : 'flex';
+  if(ok && !_authed){ _authed = true; _pending.splice(0).forEach(a => _onValue(...a)); }
+});
+document.getElementById('gate-login').addEventListener('click', async () => {
+  $gerr.hidden = true;
+  const prov = new GoogleAuthProvider(); prov.setCustomParameters({ prompt: 'select_account' });
+  try { await signInWithPopup(auth, prov); }
+  catch(e){
+    if(e && (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment')) signInWithRedirect(auth, prov);
+    else if(!(e && e.code === 'auth/popup-closed-by-user')){ $gerr.textContent = `No se ha podido entrar (${e && e.code || e}).`; $gerr.hidden = false; }
+  }
+});
 const guestsRef = ref(db, 'guests');
 const eventsRef = ref(db, 'events');
 
