@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Canje GRACIAS 5% — L'Àncora (personal)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Canje de códigos personales de la campaña de agradecimiento (5 %).
+   Solo personal: entra con la cuenta de Google del restaurante (mismas reglas que Club Àncora).
+   Cada código se canjea UNA vez: se guarda en Firebase lancora-social › club-ancora/canjes/{CODIGO}.
+   Validez (igual que la página /gracias/): lunes a viernes a mediodía, del 21/12/2026 al 31/05/2027,
+   cerrado del 10/01 al 10/03. En Hiopos se aplica el motivo de descuento «GRACIAS 5%». */
+:root{--bg:#F4EDE1;--card:#FFFDF8;--ink:#1A2B45;--soft:#5B6577;--gold:#C5A059;--line:#E3D8C4;--ok:#2F6B47;--okbg:#E6F1EA;--err:#A3372C;--errbg:#F7E4E1;--warn:#8C6A2B;--warnbg:#F6EEDC}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Jost,system-ui,sans-serif}
+h1,h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;margin:0}
+[hidden]{display:none!important}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+header{background:linear-gradient(180deg,#1A2B45,#121F33);color:#F4EDE1;text-align:center;padding:20px 16px 16px}
+header .eyebrow{color:var(--gold);font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+header h1{font-size:30px;line-height:1.1;margin-top:2px}
+main{max-width:520px;margin:0 auto;padding:18px 16px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+.card h2{font-size:24px;margin-bottom:6px}
+.muted{color:var(--soft);font-size:14px}
+label.f{display:block;font-size:14px;color:var(--soft);margin:12px 0 5px}
+input[type=text],select{width:100%;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 13px;font-size:16px;min-height:48px}
+#code{font-size:28px;letter-spacing:.14em;text-transform:uppercase;text-align:center;font-weight:600}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;border-radius:999px;border:1px solid var(--gold);background:transparent;padding:11px 18px;cursor:pointer;font-size:16px;margin-top:14px}
+.btn.solid{background:var(--gold);color:#1A2B45;font-weight:600}
+.btn.navy{background:#1A2B45;border-color:#1A2B45;color:#F4EDE1;font-weight:500}
+.btn.small{width:auto;min-height:38px;padding:6px 14px;font-size:14px;margin-top:0}
+.btn:disabled{opacity:.5;cursor:default}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.res{border-radius:14px;padding:16px;margin-top:14px;font-size:15px}
+.res b.big{display:block;font-size:22px;font-family:"Cormorant Garamond",serif;margin-bottom:4px}
+.res.ok{background:var(--okbg);color:var(--ok);border:1px solid #BCD8C6}
+.res.err{background:var(--errbg);color:var(--err);border:1px solid #E7C2BC}
+.res.warn{background:var(--warnbg);color:var(--warn);border:1px solid #E6D3A8}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin-top:10px}
+.check input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:#1A2B45}
+ol.steps{margin:8px 0 0 18px;padding:0;display:grid;gap:6px;font-size:14px}
+.li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px;align-items:center}
+.li .r{color:var(--soft);text-align:right}
+.li.void{opacity:.45;text-decoration:line-through}
+.li button{font-size:13px;background:none;border:1px solid var(--err);color:var(--err);border-radius:999px;padding:4px 10px;cursor:pointer}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:var(--soft);margin-bottom:12px}
+.top button{background:none;border:0;text-decoration:underline;cursor:pointer;color:var(--soft);font-size:13px}
+.stat{display:flex;gap:10px;margin-top:8px}
+.stat div{flex:1;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-size:24px;font-family:"Cormorant Garamond",serif}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">L'Àncora · Personal</div>
+  <h1>Canje GRACIAS 5%</h1>
+</header>
+<main>
+  <section id="gate" class="card">
+    <h2>Zona del personal</h2>
+    <p class="muted">Entra con la cuenta de Google del restaurante (ancoraroses@gmail.com).</p>
+    <button class="btn navy" id="login" type="button">Entrar con Google</button>
+    <p id="gate-err" class="res err" hidden></p>
+  </section>
+
+  <div id="app" hidden>
+    <div class="top"><span id="who"></span><button id="logout" type="button">Salir</button></div>
+
+    <section class="card">
+      <label class="f" for="code">Código del cliente</label>
+      <input type="text" id="code" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ANC-XXXX" maxlength="12">
+      <button class="btn solid" id="check" type="button">Comprobar</button>
+      <div id="res" class="res" hidden></div>
+
+      <div id="redeem" hidden>
+        <div class="grid2">
+          <div><label class="f" for="waiter">Camarero/a</label>
+            <select id="waiter"><option value="">— elige —</option><option>Sandra</option><option>Josselyn</option><option>Alberto</option><option>Anas</option><option>Carlos</option><option>Otro</option></select></div>
+          <div><label class="f" for="ticket">Nº de tique Hiopos</label>
+            <input type="text" id="ticket" inputmode="numeric" autocomplete="off" placeholder="Opcional"></div>
+        </div>
+        <label class="check" id="override-wrap" hidden><input type="checkbox" id="override"><span>Lo autoriza el encargado/a aunque no sea el horario de la oferta.</span></label>
+        <button class="btn navy" id="go" type="button">Canjear (un solo uso)</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Cómo se aplica</h2>
+      <ol class="steps">
+        <li>El cliente enseña el mensaje o la página con <b>su nombre y su código</b>.</li>
+        <li>Escribe el código aquí y pulsa <b>Comprobar</b>.</li>
+        <li>Si sale en verde, pulsa <b>Canjear</b>: queda gastado para siempre.</li>
+        <li>En Hiopos, al cobrar: descuento con el motivo <b>GRACIAS 5%</b>.</li>
+      </ol>
+      <p class="muted" style="margin-top:10px">Válido de lunes a viernes a mediodía, del 21/12/2026 al 31/05/2027 (cerrado del 10/01 al 10/03). Uno por mesa, no acumulable con otras ofertas.</p>
+    </section>
+
+    <section class="card">
+      <h2>Canjes</h2>
+      <div class="stat"><div><b id="n-day">0</b><span class="muted">hoy</span></div><div><b id="n-month">0</b><span class="muted">este mes</span></div><div><b id="n-all">0</b><span class="muted">total</span></div></div>
+      <div id="list" style="margin-top:10px"></div>
+    </section>
+  </div>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script>
+{
+firebase.initializeApp({
+  apiKey: "AIzaSyBwfoTj5OONhFtdyvl4STHvkB2nOLO2hWk",
+  authDomain: "lancora-social.firebaseapp.com",
+  databaseURL: "https://lancora-social-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "lancora-social",
+  storageBucket: "lancora-social.firebasestorage.app",
+  messagingSenderId: "453756091430",
+  appId: "1:453756091430:web:f5b236a7c17eb5ddfd3ae7"
+});
+const db = firebase.database(), auth = firebase.auth();
+const PATH = "club-ancora/canjes";
+const STAFF_EMAILS = ["ancoraroses@gmail.com"];
+const START = "2026-12-21", END = "2027-05-31", CLOSED = ["2027-01-10", "2027-03-10"]; // cierre de temporada (incl.)
+const TEST = "ANC-TEST";
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, "0");
+const ymd = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const hm = (d = new Date()) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = iso => iso ? iso.split("-").reverse().join("/") : "";
+const isStaff = u => !!u && u.emailVerified !== false && STAFF_EMAILS.includes((u.email || "").toLowerCase());
+
+function clean(raw){
+  let s = (raw || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if(s.startsWith("ANC")) s = s.slice(3);
+  return s ? "ANC-" + s.slice(0, 8) : "";
+}
+function rules(now = new Date()){
+  const d = ymd(now), w = now.getDay(), h = now.getHours() + now.getMinutes()/60;
+  if(d < START) return {hard: `La oferta empieza el ${fmt(START)}.`};
+  if(d > END) return {hard: `La oferta terminó el ${fmt(END)}.`};
+  if(d >= CLOSED[0] && d <= CLOSED[1]) return {hard: "Restaurante cerrado por temporada: no aplica."};
+  if(w === 0 || w === 6) return {hard: "Solo de lunes a viernes. Hoy es fin de semana."};
+  if(h < 12 || h >= 17) return {soft: "Fuera del horario de mediodía (12:00–17:00)."};
+  return {};
+}
+function show(kind, title, text){ const r = $("res"); r.className = "res " + kind; r.innerHTML = `<b class="big">${esc(title)}</b>${text}`; r.hidden = false; }
+
+let current = null, cache = {};
+
+auth.onAuthStateChanged(u => {
+  const ok = isStaff(u);
+  $("gate").hidden = ok; $("app").hidden = !ok;
+  if(u && !ok){ $("gate-err").textContent = `La cuenta ${u.email || ""} no tiene acceso. Entra con la del restaurante.`; $("gate-err").hidden = false; auth.signOut(); }
+  if(ok){ $("who").textContent = "Conectado: " + u.email; listen(); $("code").focus(); }
+});
+$("login").addEventListener("click", async () => {
+  $("gate-err").hidden = true;
+  const p = new firebase.auth.GoogleAuthProvider(); p.setCustomParameters({prompt: "select_account"});
+  try{ await auth.signInWithPopup(p); }
+  catch(e){
+    if(e && (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-environment")) auth.signInWithRedirect(p);
+    else if(!(e && e.code === "auth/popup-closed-by-user")){ $("gate-err").textContent = `No se ha podido entrar (${e && e.code || e}).`; $("gate-err").hidden = false; }
+  }
+});
+$("logout").addEventListener("click", () => auth.signOut());
+
+$("code").addEventListener("input", () => { $("res").hidden = true; $("redeem").hidden = true; current = null; });
+$("code").addEventListener("keydown", e => { if(e.key === "Enter") check(); });
+$("check").addEventListener("click", check);
+
+async function check(){
+  const code = clean($("code").value);
+  $("code").value = code; $("redeem").hidden = true; current = null;
+  if(!/^ANC-[A-Z0-9]{4,8}$/.test(code)) return show("err", "Código no válido", "Formato: ANC- y 4 letras/números (p. ej. ANC-7K3P). Revisa que no falte ninguna letra.");
+  const r = rules();
+  if(r.hard) return show("err", "Hoy no se puede aplicar", esc(r.hard));
+  if(code === TEST){ show("ok", "Código de prueba", "ANC-TEST funciona para practicar. No se guarda nada."); return; }
+  $("check").disabled = true;
+  try{
+    const s = await db.ref(`${PATH}/${code}`).once("value");
+    const v = s.val();
+    if(v && !v.anulado) return show("err", "Ya canjeado", `Se usó el ${esc(fmt(v.fecha))} a las ${esc(v.hora)}${v.camarero ? " (" + esc(v.camarero) + ")" : ""}${v.tique ? " · tique " + esc(v.tique) : ""}. Cada código es de un solo uso.`);
+    current = code;
+    show(r.soft ? "warn" : "ok", r.soft ? "Válido, pero fuera de horario" : "Código válido", r.soft ? esc(r.soft) + " Solo con autorización del encargado/a." : "Pide ver el mensaje con su nombre, elige camarero/a y pulsa Canjear.");
+    $("override-wrap").hidden = !r.soft; $("override").checked = false;
+    $("redeem").hidden = false;
+  }catch(e){ show("err", "Sin conexión con la base de datos", `No se ha podido comprobar (${esc(e.code || e.message || e)}). Avisa a Carlos.`); }
+  finally{ $("check").disabled = false; }
+}
+
+$("go").addEventListener("click", async () => {
+  if(!current) return;
+  const waiter = $("waiter").value;
+  if(!waiter) return show("warn", "Falta el camarero/a", "Elige quién atiende la mesa.");
+  const r = rules();
+  if(r.hard) return show("err", "Hoy no se puede aplicar", esc(r.hard));
+  if(r.soft && !$("override").checked) return show("warn", "Fuera de horario", "Marca la casilla solo si lo autoriza el encargado/a.");
+  const now = new Date(), tique = ($("ticket").value || "").replace(/[^0-9A-Za-z-]/g, "").slice(0, 20);
+  const rec = {codigo: current, fecha: ymd(now), hora: hm(now), ts: Date.now(), camarero: waiter, tique, fueraHorario: !!r.soft, por: (auth.currentUser || {}).email || ""};
+  $("go").disabled = true;
+  try{
+    const res = await db.ref(`${PATH}/${current}`).transaction(v => (v && !v.anulado) ? undefined : rec);
+    if(!res.committed){ const v = res.snapshot.val() || {}; return show("err", "Ya canjeado", `Alguien lo acaba de usar (${esc(v.hora || "")}).`); }
+    show("ok", "Canjeado ✔", `Ahora en Hiopos: descuento <b>GRACIAS 5%</b> al cobrar.`);
+    $("redeem").hidden = true; $("code").value = ""; $("ticket").value = ""; current = null;
+  }catch(e){
+    const denied = String(e && (e.code || e.message)).toLowerCase().includes("permission");
+    show("err", "No se ha guardado", denied ? "Firebase no da permiso para guardar canjes. Avisa a Carlos (falta la regla de canjes)." : `Error: ${esc(e.code || e.message || e)}`);
+  }finally{ $("go").disabled = false; }
+});
+
+let listening = false;
+function listen(){
+  if(listening) return; listening = true;
+  db.ref(PATH).orderByChild("ts").limitToLast(200).on("value", s => { cache = s.val() || {}; paint(); },
+    e => { $("list").innerHTML = `<p class="muted">No se puede leer el historial (${esc(e.code || e.message)}).</p>`; });
+}
+function paint(){
+  const all = Object.values(cache).filter(v => v && v.codigo).sort((a, b) => b.ts - a.ts);
+  const valid = all.filter(v => !v.anulado), d = ymd(), m = d.slice(0, 7);
+  $("n-day").textContent = valid.filter(v => v.fecha === d).length;
+  $("n-month").textContent = valid.filter(v => (v.fecha || "").startsWith(m)).length;
+  $("n-all").textContent = valid.length;
+  $("list").innerHTML = all.length ? all.slice(0, 40).map(v => `<div class="li${v.anulado ? " void" : ""}"><span><b>${esc(v.codigo)}</b> · ${esc(fmt(v.fecha))} ${esc(v.hora)}${v.fueraHorario ? " ⚠️" : ""}</span><span class="r">${esc(v.camarero || "")}${v.tique ? " · " + esc(v.tique) : ""}${v.anulado ? "" : ` <button type="button" data-c="${esc(v.codigo)}">Anular</button>`}</span></div>`).join("") : `<p class="muted">Aún no hay canjes.</p>`;
+}
+$("list").addEventListener("click", async e => {
+  const c = e.target.getAttribute && e.target.getAttribute("data-c"); if(!c) return;
+  if(!confirm(`¿Anular el canje de ${c}? El código volverá a quedar disponible.`)) return;
+  try{ await db.ref(`${PATH}/${c}`).update({anulado: true, anuladoTs: Date.now()}); }
+  catch(err){ alert("No se ha podido anular: " + (err.code || err.message)); }
+});
+}
+</script>
+</body>
+</html>
