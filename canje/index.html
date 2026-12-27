@@ -13,7 +13,7 @@
    Solo personal: entra con la cuenta de Google del restaurante (mismas reglas que Club Àncora).
    Cada código se canjea UNA vez: se guarda en Firebase lancora-social › club-ancora/canjes/{CODIGO}.
    Validez (igual que la página /gracias/): lunes a viernes a mediodía, del 21/12/2026 al 31/05/2027,
-   cerrado del 10/01 al 10/03. En Hiopos se aplica el motivo de descuento «GRACIAS 5%». */
+   cerrado del 11/01 al 03/03. En Hiopos se aplica el motivo de descuento «GRACIAS 5%». */
 :root{--bg:#F4EDE1;--card:#FFFDF8;--ink:#1A2B45;--soft:#5B6577;--gold:#C5A059;--line:#E3D8C4;--ok:#2F6B47;--okbg:#E6F1EA;--err:#A3372C;--errbg:#F7E4E1;--warn:#8C6A2B;--warnbg:#F6EEDC}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Jost,system-ui,sans-serif}
@@ -98,7 +98,7 @@ ol.steps{margin:8px 0 0 18px;padding:0;display:grid;gap:6px;font-size:14px}
         <li>Si sale en verde, pulsa <b>Canjear</b>: queda gastado para siempre.</li>
         <li>En Hiopos, al cobrar: descuento con el motivo <b>GRACIAS 5%</b>.</li>
       </ol>
-      <p class="muted" style="margin-top:10px">Válido de lunes a viernes a mediodía, del 21/12/2026 al 31/05/2027 (cerrado del 10/01 al 10/03). Uno por mesa, no acumulable con otras ofertas.</p>
+      <p class="muted" style="margin-top:10px">Válido de lunes a viernes a mediodía, del 21/12/2026 al 31/05/2027 (cerrado del 11/01 al 03/03). Uno por mesa, no acumulable con otras ofertas.</p>
     </section>
 
     <section class="card">
@@ -126,7 +126,7 @@ firebase.initializeApp({
 const db = firebase.database(), auth = firebase.auth();
 const PATH = "club-ancora/canjes";
 const STAFF_EMAILS = ["ancoraroses@gmail.com"];
-const START = "2026-12-21", END = "2027-05-31", CLOSED = ["2027-01-10", "2027-03-10"]; // cierre de temporada (incl.)
+const START = "2026-12-21", END = "2027-05-31", CLOSED = ["2027-01-11", "2027-03-03"]; // cierre de temporada (incl.)
 const TEST = "ANC-TEST";
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, "0");
